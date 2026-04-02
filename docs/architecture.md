@@ -1,39 +1,65 @@
-# Gold Monitor v1 Architecture
+# 金价监控台架构说明
 
-## Stack
+## 技术栈
 
 - Next.js 14 App Router + TypeScript
-- Tailwind CSS for styling
-- Prisma ORM (PostgreSQL schema)
-- ICBC-linked endpoint adapters in `lib/services/icbc.ts`
+- Tailwind CSS
+- Prisma ORM
+- PostgreSQL（正式环境接入）
+- 工行相关接口适配层（位于 `lib/services/`）
 
-## Core Flows
+## 核心流程
 
-1. **Poll flow (target 30s)**
-   - Trigger: `POST /api/internal/poll` or `npm run poll:loop`
-   - Steps:
-     - Fetch account-gold and market data from ICBC endpoints
-     - Normalize to a snapshot model
-     - Persist snapshot (if database is configured)
-     - Evaluate alert rules
+### 1. 轮询采集流程（目标 30 秒）
 
-2. **Homepage flow**
-   - Server fetches `getCurrentOverview()`
-   - Client refreshes from `/api/gold/current` every 30 seconds
-   - Displays current price, today change, buy/sell, and 7-day trend chart
+触发方式：
 
-3. **Monitor flow**
-   - Fetch active alert rules from `/api/alerts`
-   - Create or toggle rules via API
-   - Rules are evaluated in poll route / scripts
+- `POST /api/internal/poll`
+- `npm run poll:once`
+- `npm run poll:loop`
 
-## Fallback Behavior
+执行步骤：
 
-- When `DATABASE_URL` is not set (or DB unavailable), repositories fall back to in-memory + sample data.
-- This allows app startup and UI/API testing before DB initialization.
+1. 拉取账户金与市场金价数据
+2. 归一化成快照结构
+3. 若数据库可用，则写入数据库
+4. 读取提醒规则并执行判断
+5. 为后续通知派发保留输出结果
 
-## Files to Extend Next
+## 2. 首页展示流程
 
-- Notification dispatch: attach to `evaluateAlerts()` output in `lib/services/alert-evaluator.ts`
-- Multi-symbol support: replace single symbol constant with symbol catalog
-- Alert history table: add Prisma model and write in poll route
+1. 服务端调用 `getCurrentOverview()`
+2. 首屏渲染当前价格、今日涨跌、买入卖出价、趋势图
+3. 客户端每 30 秒从 `/api/gold/current` 刷新一次
+
+## 3. 提醒管理流程
+
+1. 页面从 `/api/alerts` 读取当前提醒规则
+2. 用户新增阈值提醒
+3. 用户启用 / 停用提醒
+4. 轮询时执行提醒判断
+
+## 数据回退策略
+
+为了保证数据库未接入前也能验收，目前保留了 fallback：
+
+- 未配置 `DATABASE_URL` 时：走内存 + 示例数据
+- 数据库异常时：页面和接口尽量不直接崩掉
+- 这样可以先验前端、接口结构和轮询脚本
+
+## 当前适合验收的范围
+
+- 页面结构是否完整
+- 中文文案是否顺手
+- 接口是否能返回数据
+- 提醒面板是否可新增 / 切换状态
+- 脚本是否能运行
+- README / docs 是否足够指导下一步接数据库
+
+## 明天接库后建议继续补的点
+
+- 快照落库后的历史查询验证
+- 提醒触发历史表
+- 通知通道（QQ / Telegram / 企业微信）
+- 多数据源切换
+- 数据采集失败监控

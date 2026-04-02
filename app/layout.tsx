@@ -9,8 +9,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Gold Monitor v1",
-  description: "Monitor ICBC-linked gold prices and threshold alerts"
+  title: "金价监控台",
+  description: "监控工行关联金价、轮询快照与阈值提醒"
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

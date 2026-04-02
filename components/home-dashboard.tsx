@@ -53,25 +53,25 @@ export function HomeDashboard({ initial }: HomeDashboardProps) {
     <section className="grid gap-5">
       <div className="grid gap-4 md:grid-cols-3">
         <article className="fade-up rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
-          <p className="text-sm text-[var(--muted)]">Current Market Price</p>
+          <p className="text-sm text-[var(--muted)]">当前市场金价</p>
           <p className="mt-2 text-3xl font-semibold">{fmtPrice(data.current.marketPrice)}</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">{data.current.symbol} / updated {fmtDateTime(data.current.capturedAt)}</p>
+          <p className="mt-2 text-xs text-[var(--muted)]">{data.current.symbol} / 更新时间 {fmtDateTime(data.current.capturedAt)}</p>
         </article>
         <article className="fade-up rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 [animation-delay:80ms]">
-          <p className="text-sm text-[var(--muted)]">Today Change</p>
+          <p className="text-sm text-[var(--muted)]">今日涨跌</p>
           <p className={`mt-2 text-3xl font-semibold ${changeClass}`}>{fmtDelta(data.current.todayChange)}</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">Derived from ICBC market close reference</p>
+          <p className="mt-2 text-xs text-[var(--muted)]">基于工行市场参考价推导</p>
         </article>
         <article className="fade-up rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 [animation-delay:140ms]">
-          <p className="text-sm text-[var(--muted)]">Account Gold Buy / Sell</p>
+          <p className="text-sm text-[var(--muted)]">账户金买入 / 卖出</p>
           <p className="mt-2 text-lg font-medium">{fmtPrice(data.current.accountGoldBuy)} / {fmtPrice(data.current.accountGoldSell)}</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">Source: {data.source.toUpperCase()} / refresh each {data.intervalSeconds}s</p>
+          <p className="mt-2 text-xs text-[var(--muted)]">数据源：{data.source.toUpperCase()} / 每 {data.intervalSeconds} 秒刷新一次</p>
         </article>
       </div>
       <TrendChart points={data.trend7d} />
       <div className="flex items-center justify-between rounded-xl border border-dashed border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--muted)]">
-        <span>Auto refresh is poll-ready for 30 second backend cadence.</span>
-        <span>{loading ? "syncing..." : "live"}</span>
+        <span>页面已接入 30 秒轮询节奏，可直接对接后端定时采集。</span>
+        <span>{loading ? "同步中..." : "实时中"}</span>
       </div>
     </section>
   );

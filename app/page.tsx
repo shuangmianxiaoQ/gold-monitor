@@ -9,8 +9,8 @@ export default async function HomePage() {
 
   return (
     <Shell
-      title="Gold Pulse"
-      subtitle="Track ICBC account-gold and market reference with a poll-ready 30s backend flow"
+      title="金价监控台"
+      subtitle="跟踪工行账户金与市场参考金价，支持 30 秒轮询、阈值提醒与后续数据库接入。"
     >
       <HomeDashboard initial={overview} />
     </Shell>

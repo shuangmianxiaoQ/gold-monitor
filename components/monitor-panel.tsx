@@ -44,12 +44,12 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
   const preview = useMemo(() => {
     const threshold = Number(form.threshold);
     if (!threshold || threshold <= 0) {
-      return "Set a threshold to preview trigger state";
+      return "请输入阈值，预览提醒是否会被触发";
     }
     if (form.direction === "above") {
-      return currentPrice >= threshold ? "Would trigger now" : "Not triggered yet";
+      return currentPrice >= threshold ? "按当前价格，提醒会立即触发" : "按当前价格，提醒暂未触发";
     }
-    return currentPrice <= threshold ? "Would trigger now" : "Not triggered yet";
+    return currentPrice <= threshold ? "按当前价格，提醒会立即触发" : "按当前价格，提醒暂未触发";
   }, [currentPrice, form.direction, form.threshold]);
 
   async function submitRule(event: React.FormEvent<HTMLFormElement>) {
@@ -57,7 +57,7 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
     setError("");
     const threshold = Number(form.threshold);
     if (!form.label.trim() || !threshold || threshold <= 0) {
-      setError("Please provide a valid label and threshold.");
+      setError("请填写有效的提醒名称和阈值。");
       return;
     }
 
@@ -76,7 +76,7 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
 
       if (!response.ok) {
         const json = (await response.json()) as { error?: string };
-        setError(json.error ?? "Failed to add alert.");
+        setError(json.error ?? "新增提醒失败，请稍后重试。");
         return;
       }
 
@@ -104,15 +104,15 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
   return (
     <section className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
       <article className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm fade-up">
-        <h2 className="text-lg font-semibold">Price Reminder Style Alerts</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">Create threshold reminders and keep the monitor page open like a watchlist.</p>
+        <h2 className="text-lg font-semibold">价格提醒</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">创建阈值提醒，把监控页当作你的实时观察面板来用。</p>
 
         <form onSubmit={submitRule} className="mt-5 grid gap-3">
           <input
             value={form.label}
             onChange={(event) => setForm((prev) => ({ ...prev, label: event.target.value }))}
             className="h-11 rounded-xl border border-[var(--line)] bg-white px-3 text-sm outline-none focus:border-[var(--brand)]"
-            placeholder="Alert label (eg. quick breakout)"
+            placeholder="提醒名称（例如：突破 780 元）"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
@@ -120,14 +120,14 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
               onChange={(event) => setForm((prev) => ({ ...prev, direction: event.target.value as AlertDirection }))}
               className="h-11 rounded-xl border border-[var(--line)] bg-white px-3 text-sm outline-none focus:border-[var(--brand)]"
             >
-              <option value="above">Above</option>
-              <option value="below">Below</option>
+              <option value="above">高于阈值时提醒</option>
+              <option value="below">低于阈值时提醒</option>
             </select>
             <input
               value={form.threshold}
               onChange={(event) => setForm((prev) => ({ ...prev, threshold: event.target.value }))}
               className="h-11 rounded-xl border border-[var(--line)] bg-white px-3 text-sm outline-none focus:border-[var(--brand)]"
-              placeholder="Threshold"
+              placeholder="提醒阈值"
               inputMode="decimal"
             />
           </div>
@@ -138,15 +138,15 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
             disabled={busy}
             type="submit"
           >
-            {busy ? "Saving..." : "Add Alert"}
+            {busy ? "保存中..." : "新增提醒"}
           </button>
         </form>
       </article>
 
       <article className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm fade-up [animation-delay:80ms]">
         <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-lg font-semibold">Active Rules</h2>
-          <p className="text-xs text-[var(--muted)]">Current: {fmtPrice(currentPrice)}</p>
+          <h2 className="text-lg font-semibold">已生效提醒</h2>
+          <p className="text-xs text-[var(--muted)]">当前价格：{fmtPrice(currentPrice)}</p>
         </div>
         <ul className="grid gap-3">
           {rules.map((rule) => (
@@ -164,12 +164,12 @@ export function MonitorPanel({ initialRules, currentPrice }: MonitorPanelProps) 
                   className={`rounded-full px-3 py-1 text-xs font-medium ${rule.isEnabled ? "bg-emerald-100 text-emerald-700" : "bg-stone-200 text-stone-600"}`}
                   disabled={busy}
                 >
-                  {rule.isEnabled ? "Enabled" : "Disabled"}
+                  {rule.isEnabled ? "启用中" : "已停用"}
                 </button>
               </div>
             </li>
           ))}
-          {rules.length === 0 ? <li className="text-sm text-[var(--muted)]">No rules yet.</li> : null}
+          {rules.length === 0 ? <li className="text-sm text-[var(--muted)]">还没有提醒规则，先新增一条试试。</li> : null}
         </ul>
       </article>
     </section>
